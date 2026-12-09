@@ -4,7 +4,8 @@
 int Read_coord(char *pdb_name, int *nmr, struct residue *seq, atom *atoms,
 	       char *chain_to_read, int *ANISOU, float *TEMP);
 int Count_residues(char *pdb_name, char *chain_to_read);
-int Get_amm(char *amm, int *exo, char *res_type_old, int hetatm, int n_exo);
+int Get_amm(char *amm, int *exo, char **std_res,
+	    char *res_type_old, int hetatm, int n_exo);
 void Delete_tmp_file();
 FILE *Open_compressed_file(char *name, int *Compression);
 int Get_compression(char *name);

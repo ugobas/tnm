@@ -26,14 +26,64 @@ int MIN_ATOM=2; // Minimum number of atoms to set a chain
 #define DEBUG 0
 
 static int n_atom;
-static char res_exo[400][5], res_std[400][5];
-char modres[20][100], stdres[20][5]; //modyves: these were allocated inside a function, but never freed.
+#define MAX_MOD_RES 500
+char res_exo[MAX_MOD_RES][5], res_std[MAX_MOD_RES][5];
+char **modres[20]; //stdres[20][5];
+//modyves: these were allocated inside a function, but never freed.
 int n_modres[20], ini_modres=0;
+char std_aa1[20]="ACDEFGHIKLMNPQRSTVWY";
+char std_aa[20][4]={"ALA","CYS","ASP","GLU","PHE","GLY","HIS","ILE","LYS","LEU","MET","ASN","PRO","GLN","ARG","SER","THR","VAL","TRP","TYR"};
+// DDZ
+char mod_aa[20][200]={
+  "AYA CSD DBZ HAC LAL MDO NAL NCB ORN ", // Ala
+  "ALS BCS CAF CAS CCS CEA CME CMH CMT CSB CSD CSE CSO CSP CSR CSS CSU CSW CSX CS4 CYG CYM CY3 CZZ OCS QPA SCY SMC YCM ", // Cys
+  "ASA BFD BHD CSS KYN PHD SNC SNN SUI ", // Asp 
+  "AR4 GLQ GMA PCA ",   // Glu 
+  "DAH DPN ", // Phe  
+  "ACY CHG FGL GL3 GLZ ", //  Gly //IAS EYG SUI KOR UF0 
+  "HIC MHS NEP ", //  His
+  "IIL ", // Ile 
+  "LLP KCX LYZ ALY LCX MCL LYN ", // Lys MLY KCX MLZ ALY M3L LLP
+  "LEF DLE ", //  Leu NLE
+  "MSE FME MME MSO FOR NRQ CH6 ", // Met SME MSE MHO MSO FME
+  "IAS MEN ", // Asn AHB
+  "DPR HYP ", // Pro PCA SNN CSY CGN
+  "MGN 5HP ", // Gln DGN
+  "ACL AGM ARM BOR DAR ", // Arg
+  "DHL DSN HSL MIR MIS OSE SAC SEB SEP SGB ", // Ser  
+  "TPO ", //  Thr
+  "DVA ", // Val ABA AIB PM3
+  "TRN TRO TRQ TRW 6CW ", //  Trp  
+  "PTR STY TPQ TYC TYI TYS YOF " // Tyr
+  // ? UF0 CGN SEC CXM
+};
+/*
+mod_aa[0]="CSD MDO ORN DBZ NAL LAL HAC AYA NCB "; // Ala
+mod_aa[1]="CYG CY3 CSU CSP CYM CAS CSB CSR CME CMH CSS CSX CSW CSO ALS SMC CEA OCS CCS SCY YCM "; // Cys 
+mod_aa[2]="BFD SNN ASA BHD SUI "; // Asp
+mod_aa[3]="PCA AR4 GLQ GMA ";    // Glu 
+mod_aa[4]="DPN "; // Phe
+mod_aa[5]="GL3 CHG GLZ ACY FGL "; //  Gly 
+mod_aa[6]="MHS NEP HIC "; //  His
+mod_aa[7]="IIL "; // Ile
+mod_aa[8]="LLP KCX LYZ ALY LCX MCL LYN "; // Lys 
+mod_aa[9]="LEF DLE "; //  Leu 
+mod_aa[10]="MSE FME MME MSO FOR NRQ CH6 "; // Met
+mod_aa[11]="IAS MEN "; // Asn
+mod_aa[12]="HYP DPR "; // Pro 
+mod_aa[13]="MGN 5HP "; // Gln 
+mod_aa[14]="AGM BOR ARM ACL DAR "; // Arg
+mod_aa[15]="OSE DSN HSL DHL SAC SEP "; // Ser
+mod_aa[16]="TPO "; //  Thr
+mod_aa[17]="DVA "; // Val
+mod_aa[18]="TRO TRQ TRW TRN "; //  Trp
+mod_aa[19]="TPQ PTR STY YOF TYI TYC TYS "; // Tyr */
+/*
 char mod_0[]="CSD MDO ORN DBZ NAL LAL HAC AYA NCB "; // Ala
-char mod_1[]="CYG CY3 CSU CSP CYM CAS CSB CSR CME CMH CSS CSX CSW CSO ALS SMC CEA OCS CCS SCY YCM"; // Cys 
+char mod_1[]="CYG CY3 CSU CSP CYM CAS CSB CSR CME CMH CSS CSX CSW CSO ALS SMC CEA OCS CCS SCY YCM "; // Cys 
 char mod_2[]="BFD SNN ASA BHD SUI "; // Asp
 char mod_3[]="PCA AR4 GLQ GMA ";    // Glu 
-char mod_4[]="DPN"; // Phe
+char mod_4[]="DPN "; // Phe
 char mod_5[]="GL3 CHG GLZ ACY FGL "; //  Gly 
 char mod_6[]="MHS NEP HIC "; //  His
 char mod_7[]="IIL "; // Ile
@@ -49,7 +99,7 @@ char mod_16[]="TPO "; //  Thr
 char mod_17[]="DVA "; // Val
 char mod_18[]="TRO TRQ TRW TRN "; //  Trp
 char mod_19[]="TPQ PTR STY YOF TYI TYC TYS "; // Tyr
-
+*/
 void GetPdbId(char *pdb_file_in, char *pdbid);
 
 // Residues
@@ -82,6 +132,7 @@ int Store_branch(atom **atom2, char BRANCH,
 int Copy_atom(atom **atom2, atom *atom1, int i);
 #define NA_RES_MAX 500
 atom atom_tmp[NA_RES_MAX];
+
 
 // Start codes
 //////////////////////////////////////////////////////////////////////////////////////
@@ -258,7 +309,9 @@ int Count_residues(char *pdb_name, char *chain_to_read){
     if((res_num!=res_num_old)||(icode!=icode_old)||
        (strncmp(res_type, res_type_old, 3)!=0)){
       N_res++;
-      strcpy(res_type_old, res_type); icode_old=icode; res_num_old=res_num;
+      strcpy(res_type_old, res_type);
+      icode_old=icode;
+      res_num_old=res_num;
     }
   }
   //N_res++;
@@ -364,13 +417,19 @@ int Read_coord(char *pdb_name, int *nmr,
       ini_chain=0;
       continue;
     }else if(strncmp(string,"MODRES", 6)==0){
-      res_exo[n_exo][0]=string[12]; res_std[n_exo][0]=string[24];
-      res_exo[n_exo][1]=string[13]; res_std[n_exo][1]=string[25];
-      res_exo[n_exo][2]=string[14]; res_std[n_exo][2]=string[26];
-      for(j=0; j<n_exo; j++){
-	if(strncmp(res_exo[j],res_exo[n_exo],3)==0)break;
+      if(n_exo>=MAX_MOD_RES){
+	printf("WARNING, too many records MODRES: %d\n", n_exo);
+	continue;
       }
-      if(j==n_exo)n_exo++;
+      for(j=0; j<n_exo; j++){
+	if(strncmp(res_exo[j],string+12,3)==0)break;
+      }
+      if(j==n_exo){
+	res_exo[n_exo][0]=string[12]; res_std[n_exo][0]=string[24];
+	res_exo[n_exo][1]=string[13]; res_std[n_exo][1]=string[25];
+	res_exo[n_exo][2]=string[14]; res_std[n_exo][2]=string[26];
+	n_exo++;
+      }
       continue;
     }else if(strncmp(string,"ENDMDL", 6)==0){
       break;                                    /* end model */
@@ -499,8 +558,6 @@ int Read_coord(char *pdb_name, int *nmr,
     }
     for(ic=0; ic<3; ic++)atom_ptr->name[ic]=string[iname+ic];
     atom_ptr->name[3]='\0';
-    char *res3=string+17; //res3[4]='\0';
-    atom_ptr->type=get_atom_type(atom_ptr->name, res3, NULL);
 
     if(string[62]!=' '){
       sscanf(string+60, "%f", &atom_ptr->B_factor);
@@ -623,15 +680,20 @@ int Read_ligand(char *pdb_name, int *nmr, struct residue *seq, atom *atoms,
       continue;
 
     }else if(strncmp(string,"MODRES", 6)==0){
-      res_exo[n_exo][0]=string[12]; res_std[n_exo][0]=string[24];
-      res_exo[n_exo][1]=string[13]; res_std[n_exo][1]=string[25];
-      res_exo[n_exo][2]=string[14]; res_std[n_exo][2]=string[26];
-      for(j=0; j<n_exo; j++){
-	if(strncmp(res_exo[j],res_exo[n_exo],3)==0)break;
+      if(n_exo>=MAX_MOD_RES){
+	printf("WARNING, too many records MODRES: %d\n", n_exo);
+	continue;
       }
-      if(j==n_exo)n_exo++;
+      for(j=0; j<n_exo; j++){
+	if(strncmp(res_exo[j],string+12,3)==0)break;
+      }
+      if(j==n_exo){
+	res_exo[n_exo][0]=string[12]; res_std[n_exo][0]=string[24];
+	res_exo[n_exo][1]=string[13]; res_std[n_exo][1]=string[25];
+	res_exo[n_exo][2]=string[14]; res_std[n_exo][2]=string[26];
+	n_exo++;
+      }
       continue;
-
     }else if(strncmp(string,"ENDMDL", 6)==0){
       break;                                    /* end model */
     }else if(strncmp(string,"ANISOU", 6)==0){
@@ -756,25 +818,36 @@ static short Write_residue(char *res_type_old, atom *first_atom, short i_atom,
 			   char icode, char xchain, int hetatm)
 {
   /* Returns type =1 (a.a.), -1 (a.a. as ligand), 2/-2: DNA 3/-3: RNA */
-  char amm[5]; //modyves: this was the cause of the overwriting problems I had (that were not visible for you, though something else might have gotten overwritten)
-  int exo=0, type;
-  type = Get_amm(amm, &exo, res_type_old, hetatm, n_exo);
+  char amm[5];
+  //modyves: this was the cause of the overwriting problems I had (that were not visible for you, though something else might have gotten overwritten)
+  int exo=0, type; char *std_res=NULL;
+  type = Get_amm(amm, &exo, &std_res, res_type_old, hetatm, n_exo);
 
-  	
-  /* Check backbone */
-  if((type==0) && (i_atom >=3))
-  	{// If backbone atoms exist: Modified residue
-     int i_N=0, i_CA=0, i_C=0;
-     atom *atom_ptr=first_atom;
-    
-     for(int i=0; i<i_atom; i++)
-     	{if(strncmp(atom_ptr->name, "N ", 2)==0){i_N=1;}
-      	 else if(strncmp(atom_ptr->name, "CA", 2)==0){i_CA=1;}
-      	 else if(strncmp(atom_ptr->name, "C ", 2)==0){i_C=1;}
-      	 if(i_N && i_CA && i_C){type=1; exo=1; break;}
-      	 atom_ptr++;
-    	}
-  	}
+  /* Check if amino acid backbone */
+  if(type==0 && i_atom >=3){
+    // If backbone atoms exist: Modified residue
+    int i_N=0, i_CA=0, i_C=0;
+    atom *atom_ptr=first_atom; 
+    for(int i=0; i<i_atom; i++){
+      if(strncmp(atom_ptr->name, "N ", 2)==0){i_N=1;}
+      else if(strncmp(atom_ptr->name, "CA", 2)==0){i_CA=1;}
+      else if(strncmp(atom_ptr->name, "C ", 2)==0){i_C=1;}
+      atom_ptr++;
+    }
+    if(i_N && i_CA && i_C){type=1; exo=1;}
+  }
+
+  atom *atom_ptr=first_atom;  
+  for(int i=0; i<i_atom; i++){
+    if(type==1){
+      atom_ptr->type=get_atom_type(atom_ptr->name,res_type_old,std_res,NULL);
+    }else if(type==2 || type==3){
+      atom_ptr->type=get_atom_nuc(atom_ptr->name,res_type_old,std_res,NULL);
+    }else{
+      atom_ptr->type=get_atom_mol(atom_ptr->name,res_type_old,NULL);
+    }
+    atom_ptr++;
+  }
 
   ptr_tmp->type=type;
   ptr_tmp->chain=xchain;
@@ -795,14 +868,15 @@ static short Write_residue(char *res_type_old, atom *first_atom, short i_atom,
   ptr_tmp->n_atom=i_atom;
 
   if(type==0)
-    printf("Group %s %d%c  %s (%d atoms) not a residue\n",
+    printf("Group %s %d%c  %s (%d atoms) not an amino acid\n",
 	   res_type_old, res_num, icode, amm, i_atom);
 
   return(type);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int Get_amm(char *amm, int *exo, char *res_type_old, int hetatm, int n_exo)
+int Get_amm(char *amm, int *exo, char **std_res,
+	    char *res_type_old, int hetatm, int n_exo)
 {
   /* Check amino acid type */
   Code_3_2(amm, res_type_old);
@@ -826,15 +900,20 @@ int Get_amm(char *amm, int *exo, char *res_type_old, int hetatm, int n_exo)
     // Non-standard residue
     for(int i=0; i<20; i++){
       for(int j=0; j<n_modres[i]; j++){
-	if(strncmp(res_type_old, modres[i]+4*j, 3)==0){
-	  Code_3_2(amm, stdres[i]); *exo=1; goto find_type;
+	//if(strncmp(res_type_old, modres[i]+4*j, 3)==0){
+	if(strncmp(res_type_old, modres[i][j], 3)==0){
+	  Code_3_2(amm, std_aa[i]); *exo=1;
+	  *std_res=std_aa[i];
+	  type=1;
 	}
       }
     }
-    if(n_exo){
+    if(type==0 && n_exo){
       for(int i=n_exo-1; i>=0; i--){
 	if(strncmp(res_type_old,res_exo[i],3)==0){
-	  Code_3_2(amm, res_std[i]); *exo=1; goto find_type;
+	  Code_3_2(amm, res_std[i]); *exo=1;
+	  *std_res=res_std[i];
+	  goto find_type;
 	}
       }
     }
@@ -960,7 +1039,6 @@ void Delete_tmp_file(){
 
 char Code_3_1(char *res){
   char code;
-
   if(strncmp(res,"ALA",3)==0){ code='A';
   }else if(strncmp(res,"GLU",3)==0){ code='E';
   }else if(strncmp(res,"GLN",3)==0){ code='Q';
@@ -988,15 +1066,38 @@ char Code_3_1(char *res){
   return(code);
 }
 
-//modyves: parameters were global static variables
+
 void Ini_modres(){
   ini_modres=0;
+  for(int i=0; i<20; i++){
+    int n=strlen(mod_aa[i]); n/=4; 
+    n_modres[i]=n;
+    modres[i]=malloc(n*sizeof(char *));
+    char *mod=mod_aa[i];
+    printf("\n%s %d: ",std_aa[i], n);
+    for(int j=0; j<n; j++){
+      int jj=4*j;
+      modres[i][j]=malloc(4*sizeof(char));
+      char *mr=modres[i][j]; 
+      for(int k=0; k<3; k++){(*mr)=mod[jj]; mr++; jj++;} *mr='\0'; 
+      printf(" %s", modres[i][j]);
+    }
+    //printf("\n%s",  mod);
+  }
+  printf("\n");
+  //exit(8);
+}  
+
+/*
+//modyves: parameters were global static variables
+void Ini_modres_old(){
+  ini_modres=0;
   int i;
- // for(i=0; i<20; i++){ 									// modyves: no need to allocate given definition on top of file
+  // for(i=0; i<20; i++){ 							 // modyves: no need to allocate given definition on top of file
  //   modres[i]=malloc(100*sizeof(char));
  //   stdres[i]=malloc(4*sizeof(char));
  // }
-  strcpy(modres[0], mod_0); strcpy(stdres[0],"ALA");   // A  //modyves: use strcpy
+  strcpy(modres[0], mod_0); strcpy(stdres[0],"ALA");   // A
   strcpy(modres[1], mod_1); strcpy(stdres[1],"CYS");   // C 
   strcpy(modres[2], mod_2); strcpy(stdres[2],"ASP");   // D
   strcpy(modres[3], mod_3); strcpy(stdres[3],"GLU");   // E 
@@ -1021,6 +1122,7 @@ void Ini_modres(){
     //printf("%c %d\n", AANAME1[i], n_modres[i]);
   }
 }  
+*/
 
 ////////////////////////////////////////////////////////////////////
 int Set_chains(struct chain **chains, atom **atoms, int *N_atoms, struct residue *seq, int *nres)
@@ -1055,9 +1157,10 @@ int Set_chains(struct chain **chains, atom **atoms, int *N_atoms, struct residue
      res1++;
   	}
   
-  if((*nres!=ires2)||(Nc_del))
-  	{printf("%d residues eliminated in %d chains with < %d atoms",*nres-ires2, Nc_del, MIN_ATOM);
-  	}
+  if((*nres!=ires2)||(Nc_del)){
+    printf("%d residues eliminated in %d chains with < %d atoms",
+	   *nres-ires2, Nc_del, MIN_ATOM);
+  }
   printf("Storing %d atoms in %d chains\n", natoms, Nchain);
 
   *nres=ires2;
@@ -1099,9 +1202,9 @@ int Set_chains(struct chain **chains, atom **atoms, int *N_atoms, struct residue
   }
 
   if(nr)Store_chain(chp, &ichain, natoms, &nr);
-  printf("Storing %d chains: ", ichain);
-  for(i=0; i<ichain; i++)printf("%c",(*chains)[i].label);
-  printf("\n");
+  //printf("Storing %d chains: ", ichain);
+  //for(i=0; i<ichain; i++)printf("%c",(*chains)[i].label);
+  //printf("\n");
 
   *N_atoms=natoms;
   free(sel);sel=NULL; //modyves: this was never freed
@@ -1181,7 +1284,9 @@ int Order_atoms_aa(atom *res_atom, int n_atom)
     else if(strncmp(atom1->name, "C ", 2)==0){i_C=i;}
     else if(strncmp(atom1->name, "O ", 2)==0){i_O=i;}
     else if((strncmp(atom1->name, "OT", 2)==0)||
-	    (strncmp(atom1->name, "OX", 2)==0)){i_OT=i;}
+	    (strncmp(atom1->name, "OX", 2)==0)){
+      if(i_O<0){i_O=1;}else{i_OT=i;}
+    }
     else if(atom1->name[0]=='H'){
       if((atom1->name[1]==' ')||(atom1->name[1]=='1')||
 	 (atom1->name[1]=='2')||(atom1->name[1]=='3')){
@@ -1212,6 +1317,7 @@ int Order_atoms_aa(atom *res_atom, int n_atom)
   int N_side=n_atom;
   if(i_C>=0)N_side--;
   if(i_O>=0)N_side--; 
+  if(i_OT>=0)N_side--; 
   if(N_atom_res==N_side)goto CO;
   N_atom_res+=Store_branch(&atom2, 'B', res_atom, n_atom);
   if(N_atom_res==N_side)goto CO;
@@ -1236,6 +1342,8 @@ int Order_atoms_aa(atom *res_atom, int n_atom)
        (strncmp(atom1->name, "OT", 2)!=0)&&
        (strncmp(atom1->name, "OX", 2)!=0)&&
        (atom1->name[1]!='N')&&
+       (atom1->name[1]!='1')&&
+       (atom1->name[1]!='2')&&
        (atom1->name[1]!='A')&&
        (atom1->name[1]!='B')&&
        (atom1->name[1]!='G')&&
@@ -1256,7 +1364,7 @@ int Order_atoms_aa(atom *res_atom, int n_atom)
 
   if(N_atom_res!=n_atom){
     printf("ERROR changing the order of protein atoms\n");
-    printf("residue %d %c cain %d has %d residues but %d stored\n",
+    printf("residue %d %c chain %d has %d atoms but %d stored\n",
 	   res_atom->res, res_atom->aa, res_atom->chain, n_atom, N_atom_res);
     exit(8);
   }

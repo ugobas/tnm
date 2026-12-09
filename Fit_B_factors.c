@@ -48,11 +48,14 @@ float Fit_fluctuations(int FIT_B, float *B_TNM,
   int Na=0, j=0, Bref[nres1];
   float Xref[(3*nres1)];
   float *B_exp=malloc(N_ref*sizeof(float)), *B_pred_all=NULL;
+  printf("%d reference atoms: ", nres1);
   for(i=0; i<N_ref; i++){
     atom *atm=atoms1+Ref_kin.atom_num[i];
     if((strncmp(atm->name, BSEL, 2)!=0)&&
        ((seq1[atm->res].amm!='G')||(strncmp(atm->name, "CA", 2)!=0)))continue;
     Bref[Na]=Ref_kin.atom_num[i];
+    printf(" %d %d %s", Na, atm->res, atm->name);
+    if(Na>=nres1){break;}
     B_TNM[Na]=Compute_correlation(NM.Cart,sigma2,NM.N,i,i);
     //if(ANM)B_TNM[Na]/=Ref_kin.mass_atom[i];
     //mass_CA+=Ref_kin.mass_atom[i];
@@ -63,7 +66,7 @@ float Fit_fluctuations(int FIT_B, float *B_TNM,
   }
   bsum/=Na; bsum2=(bsum2/Na-bsum*bsum);
   float RMSD_crys=sqrt(bsum), RMSD_crys_int=-1;
-  printf("%d %s atoms selected in %d residues\n", Na, BSEL, nres1);
+  printf(" %d %s atoms selected in %d residues\n", Na, BSEL, nres1);
   printf("RMSD of fluctuations (B fact tot)= %.3f\n", RMSD_crys);
 
   char ridge='C'; //'M'

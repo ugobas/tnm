@@ -90,7 +90,8 @@ int find_pair_indx(int indx1, int indx2)
 }
 	
 
-int get_atom_type(char *atom_name, char *res_name, FILE *file_out)	
+int get_atom_type(char *atom_name, char *res_name, char *res_std,
+		  FILE *file_out)	
 {
   /* This subroutine assigns atom type according to the classification
      by Tsai et al.  Bioinformatics 2001;17:949-956 */
@@ -99,544 +100,139 @@ int get_atom_type(char *atom_name, char *res_name, FILE *file_out)
 
   /**************** Carboxyl carbon **********************/
   if(strncmp(atom_name,"C ",2)==0){
-      // Carbonyl carbons with branching (except Gly)
+    // Carbonyl carbons with branching (except Gly)
     if(strncmp(res_name,"GLY",3)==0 ||
-       strncmp(res_name,"IAS",3)==0 ||
-       strncmp(res_name,"EYG",3)==0 ||
-       strncmp(res_name,"SUI",3)==0 ||
-       strncmp(res_name,"KOR",3)==0){
-      strcpy(atom_tmp, "C3H0s");
+       (res_std && strncmp(res_name,"GLY",3)==0)){
+      strcpy(atom_tmp, "C3H0b");
       //return(1);
     }else{
       /* Carboxyl and carbonyl atom w/o branching (side chain 
 	 and glycine's) and aromatic carbons w/o hydrogen */
-      if(strncmp(res_name,"ALA",3)==0 ||
-	 strncmp(res_name,"ARG",3)==0 ||
-	 strncmp(res_name,"ASN",3)==0 ||
-	 strncmp(res_name,"ASP",3)==0 ||
-	 strncmp(res_name,"CYS",3)==0 ||
-	 strncmp(res_name,"GLN",3)==0 ||
-	 strncmp(res_name,"GLU",3)==0 ||
-	 strncmp(res_name,"HIS",3)==0 ||
-	 strncmp(res_name,"ILE",3)==0 ||
-	 strncmp(res_name,"LEU",3)==0 ||
-	 strncmp(res_name,"LYS",3)==0 ||
-	 strncmp(res_name,"MET",3)==0 ||
-	 strncmp(res_name,"PHE",3)==0 ||
-	 strncmp(res_name,"PRO",3)==0 ||
-	 strncmp(res_name,"SER",3)==0 ||
-	 strncmp(res_name,"THR",3)==0 ||
-	 strncmp(res_name,"TRP",3)==0 ||
-	 strncmp(res_name,"TYR",3)==0 ||
-	 strncmp(res_name,"VAL",3)==0 ||
-	 // Modified residues:
-	 // Ala
-	 strncmp(res_name,"DDZ",3)==0 ||
-	 // Asn
-	 strncmp(res_name,"AHB",3)==0 ||
-	 // Asp
-	 strncmp(res_name,"BFD",3)==0 ||
-	 strncmp(res_name,"CSS",3)==0 ||
-	 strncmp(res_name,"SNC",3)==0 ||
-	 strncmp(res_name,"KYN",3)==0 ||
-	 strncmp(res_name,"PHD",3)==0 ||
-	 // Cys
-	 strncmp(res_name,"CSO",3)==0 ||
-	 strncmp(res_name,"CME",3)==0 ||
-	 strncmp(res_name,"OCS",3)==0 ||
-	 strncmp(res_name,"CSX",3)==0 ||
-	 strncmp(res_name,"CAS",3)==0 ||
-	 strncmp(res_name,"CSW",3)==0 ||
-	 strncmp(res_name,"YCM",3)==0 ||
-	 strncmp(res_name,"CAF",3)==0 ||
-	 strncmp(res_name,"CSD",3)==0 ||
-	 strncmp(res_name,"CSE",3)==0 ||
-	 strncmp(res_name,"BCS",3)==0 ||
-	 strncmp(res_name,"CMT",3)==0 ||
-	 strncmp(res_name,"QPA",3)==0 ||
-	 strncmp(res_name,"CS4",3)==0 ||
-	 strncmp(res_name,"CZZ",3)==0 ||
-	 // Gln
-	 strncmp(res_name,"DGN",3)==0 ||
-	 // His
-	 strncmp(res_name,"HIC",3)==0 ||
-	 strncmp(res_name,"NEP",3)==0 ||
-	 // Leu
-	 strncmp(res_name,"NLE",3)==0 ||
-	 // Lys
-	 strncmp(res_name,"MLY",3)==0 ||
-	 strncmp(res_name,"KCX",3)==0 ||
-	 strncmp(res_name,"MLZ",3)==0 ||
-	 strncmp(res_name,"ALY",3)==0 ||
-	 strncmp(res_name,"M3L",3)==0 ||
-	 strncmp(res_name,"LLP",3)==0 ||
-	 // Met
-	 strncmp(res_name,"SME",3)==0 ||
-	 strncmp(res_name,"MSE",3)==0 ||
-	 strncmp(res_name,"MHO",3)==0 ||
-	 strncmp(res_name,"MSO",3)==0 ||
-	 strncmp(res_name,"FME",3)==0 ||
-	 // Phe
-	 strncmp(res_name,"DAH",3)==0 ||
-	 // Pro
-	 strncmp(res_name,"PCA",3)==0 ||
-	 strncmp(res_name,"HYP",3)==0 ||
-	 // Ser
-	 strncmp(res_name,"DSN",3)==0 ||
-	 strncmp(res_name,"SAC",3)==0 ||
-	 strncmp(res_name,"SEP",3)==0 ||
-	 strncmp(res_name,"SEB",3)==0 ||
-	 strncmp(res_name,"MIR",3)==0 ||
-	 strncmp(res_name,"SGB",3)==0 ||
-	 strncmp(res_name,"MIS",3)==0 ||
-	 // Thr
-	 strncmp(res_name,"TPO",3)==0 ||
-	 // Trp
-	 strncmp(res_name,"TRO",3)==0 ||
-	 strncmp(res_name,"6CW",3)==0 ||
-	 // Tyr
-	 strncmp(res_name,"TYI",3)==0 ||
-	 strncmp(res_name,"IYR",3)==0 ||
-	 strncmp(res_name,"PTR",3)==0 ||
-	 strncmp(res_name,"OTY",3)==0 ||
-	 // Val
-	 strncmp(res_name,"ABA",3)==0 ||
-	 strncmp(res_name,"AIB",3)==0 ||
-	 strncmp(res_name,"PM3",3)==0 ||
-	 // ?
-	 strncmp(res_name,"UF0",3)==0 ||
-	 strncmp(res_name,"CGN",3)==0 ||
-	 strncmp(res_name,"SEC",3)==0 ||
-	 strncmp(res_name,"CXM",3)==0){
-	strcpy(atom_tmp, "C3H0s");
-	//return(0);
-      }   
+      strcpy(atom_tmp, "C3H0s");
+      //return(0);
     }  
     /******************* Alpha carbon ****************************/
   }else if(strncmp(atom_name,"CA ",3)==0){
     if(strncmp(res_name,"GLY",3)==0 ||
-       strncmp(res_name,"UF0",3)==0){
-	strcpy(atom_tmp, "C4H2s");
+       (res_std && strncmp(res_std,"GLY",3)==0)){
+      strcpy(atom_tmp, "C4H2s");
       //return(6);
       /* Aliphatic carbons with 2 hydrogen, small */
-      
-    }else if(strncmp(res_name,"ARG",3)==0 ||
-	     strncmp(res_name,"ASN",3)==0 ||
-	     strncmp(res_name,"ASP",3)==0 ||
-	     strncmp(res_name,"CYS",3)==0 ||
-	     strncmp(res_name,"GLN",3)==0 ||
-	     strncmp(res_name,"GLU",3)==0 ||
-	     strncmp(res_name,"HIS",3)==0 ||
-	     strncmp(res_name,"ILE",3)==0 ||
-	     strncmp(res_name,"LEU",3)==0 ||
-	     strncmp(res_name,"LYS",3)==0 ||
-	     strncmp(res_name,"MET",3)==0 ||
-	     strncmp(res_name,"PHE",3)==0 ||
-	     strncmp(res_name,"SER",3)==0 ||
-	     strncmp(res_name,"THR",3)==0 ||
-	     strncmp(res_name,"TRP",3)==0 ||
-	     strncmp(res_name,"TYR",3)==0 ||
-	       //
-	     strncmp(res_name,"AHB",3)==0 ||
-	     strncmp(res_name,"BFD",3)==0 ||
-	     strncmp(res_name,"PHD",3)==0 ||
-	     strncmp(res_name,"CSS",3)==0 ||
-	     strncmp(res_name,"SNC",3)==0 ||
-	     strncmp(res_name,"KYN",3)==0 ||
-	     strncmp(res_name,"CSO",3)==0 ||
-	     strncmp(res_name,"CME",3)==0 ||
-	     strncmp(res_name,"OCS",3)==0 ||
-	     strncmp(res_name,"CSX",3)==0 ||
-	     strncmp(res_name,"CAS",3)==0 ||
-	     strncmp(res_name,"CSW",3)==0 ||
-	     strncmp(res_name,"YCM",3)==0 ||
-	     strncmp(res_name,"CAF",3)==0 ||
-	     strncmp(res_name,"CSD",3)==0 ||
-	     strncmp(res_name,"CSE",3)==0 ||
-	     strncmp(res_name,"BCS",3)==0 ||
-	     strncmp(res_name,"CMT",3)==0 ||
-	     strncmp(res_name,"KOR",3)==0 ||
-	     strncmp(res_name,"QPA",3)==0 ||
-	     strncmp(res_name,"CS4",3)==0 ||
-	     strncmp(res_name,"CZZ",3)==0 ||
-	     strncmp(res_name,"HIC",3)==0 ||
-	     strncmp(res_name,"NEP",3)==0 ||
-	     strncmp(res_name,"NLE",3)==0 ||
-	     strncmp(res_name,"MLY",3)==0 ||
-	     strncmp(res_name,"KCX",3)==0 ||
-	     strncmp(res_name,"MLZ",3)==0 ||
-	     strncmp(res_name,"ALY",3)==0 ||
-	     strncmp(res_name,"M3L",3)==0 ||
-	     strncmp(res_name,"LLP",3)==0 ||
-	     strncmp(res_name,"MSE",3)==0 ||
-	     strncmp(res_name,"MHO",3)==0 ||
-	     strncmp(res_name,"SME",3)==0 ||
-	     strncmp(res_name,"CXM",3)==0 ||
-	     strncmp(res_name,"MSO",3)==0 ||
-	     strncmp(res_name,"FME",3)==0 ||
-	     strncmp(res_name,"DAH",3)==0 ||
-	     strncmp(res_name,"SAC",3)==0 ||
-	     strncmp(res_name,"SEP",3)==0 ||
-	     strncmp(res_name,"SEB",3)==0 ||
-	     strncmp(res_name,"MIR",3)==0 ||
-	     strncmp(res_name,"SGB",3)==0 ||
-	     strncmp(res_name,"MIS",3)==0 ||
-	     strncmp(res_name,"TPO",3)==0 ||
-	     strncmp(res_name,"TRO",3)==0 ||
-	     strncmp(res_name,"6CW",3)==0 ||
-	     strncmp(res_name,"TYI",3)==0 ||
-	     strncmp(res_name,"IYR",3)==0 ||
-	     strncmp(res_name,"PTR",3)==0 ||
-	     strncmp(res_name,"OTY",3)==0 ||
-	     strncmp(res_name,"VAL",3)==0 ||
-	     strncmp(res_name,"IAS",3)==0 ||
-	     strncmp(res_name,"ABA",3)==0 ||
-	     strncmp(res_name,"AIB",3)==0 ||
-	     strncmp(res_name,"PM3",3)==0 ||
-	     strncmp(res_name,"SEC",3)==0 ||
-	     strncmp(res_name,"DDZ",3)==0){
-      strcpy(atom_tmp, "C4H1s");
-      //return(2);
-      /* Aliphatic carbons with 1 hydrogen and branching from 
-	 all three heavy atoms */
     }else if(strncmp(res_name,"ALA",3)==0 ||
 	     strncmp(res_name,"PRO",3)==0 ||
-	     strncmp(res_name,"PCA",3)==0 ||
-	     strncmp(res_name,"HYP",3)==0 ||
-	     strncmp(res_name,"CGN",3)==0 ){
+	     (res_std &&
+	      (strncmp(res_std,"ALA",3)==0 ||
+	       strncmp(res_std,"PRO",3)==0 ))){
       strcpy(atom_tmp, "C4H1b");
       //return(3);
       /* Aliphatic carbons with 1 hydrogen and no branching through
 	 at least 1 heavy atom bond */
+    }else{
+      strcpy(atom_tmp, "C4H1s");
+      //return(2);
+      /* Aliphatic carbons with 1 hydrogen and branching from 
+	 all three heavy atoms */
     }
     
     /******************* Nitrogen ****************************/
   }else if(strncmp(atom_name,"N ",2)==0){
     
-    if(strncmp(res_name,"ALA",3)==0 ||
-       strncmp(res_name,"ARG",3)==0 ||
-       strncmp(res_name,"ASN",3)==0 ||
-       strncmp(res_name,"ASP",3)==0 ||
-       strncmp(res_name,"CYS",3)==0 ||
-       strncmp(res_name,"GLN",3)==0 ||
-       strncmp(res_name,"GLU",3)==0 ||
-       strncmp(res_name,"GLY",3)==0 ||
-       strncmp(res_name,"HIS",3)==0 ||
-       strncmp(res_name,"ILE",3)==0 ||
-       strncmp(res_name,"LEU",3)==0 ||
-       strncmp(res_name,"LYS",3)==0 ||
-       strncmp(res_name,"MET",3)==0 ||
-       strncmp(res_name,"PHE",3)==0 ||
-       strncmp(res_name,"SER",3)==0 ||
-       strncmp(res_name,"THR",3)==0 ||
-       strncmp(res_name,"TRP",3)==0 ||
-       strncmp(res_name,"TYR",3)==0 ||
-       //
-       strncmp(res_name,"DDZ",3)==0 ||
-       strncmp(res_name,"AHB",3)==0 ||
-       strncmp(res_name,"BFD",3)==0 ||
-       strncmp(res_name,"PHD",3)==0 ||
-       strncmp(res_name,"CSS",3)==0 ||
-       strncmp(res_name,"SNC",3)==0 ||
-       strncmp(res_name,"KYN",3)==0 ||
-       strncmp(res_name,"CSO",3)==0 ||
-       strncmp(res_name,"CME",3)==0 ||
-       strncmp(res_name,"OCS",3)==0 ||
-       strncmp(res_name,"CSX",3)==0 ||
-       strncmp(res_name,"CAS",3)==0 ||
-       strncmp(res_name,"CSW",3)==0 ||
-       strncmp(res_name,"YCM",3)==0 ||
-       strncmp(res_name,"CSD",3)==0 ||
-       strncmp(res_name,"CSE",3)==0 ||
-       strncmp(res_name,"BCS",3)==0 ||
-       strncmp(res_name,"CMT",3)==0 ||
-       strncmp(res_name,"QPA",3)==0 ||
-       strncmp(res_name,"CS4",3)==0 ||
-       strncmp(res_name,"CZZ",3)==0 ||
-       strncmp(res_name,"KOR",3)==0 ||
-       strncmp(res_name,"HIC",3)==0 ||
-       strncmp(res_name,"CAF",3)==0 ||
-       strncmp(res_name,"NEP",3)==0 ||
-       strncmp(res_name,"NLE",3)==0 ||
-       strncmp(res_name,"MLY",3)==0 ||
-       strncmp(res_name,"KCX",3)==0 ||
-       strncmp(res_name,"MLZ",3)==0 ||
-       strncmp(res_name,"ALY",3)==0 ||
-       strncmp(res_name,"M3L",3)==0 ||
-       strncmp(res_name,"LLP",3)==0 ||
-       strncmp(res_name,"MSE",3)==0 ||
-       strncmp(res_name,"SME",3)==0 ||
-       strncmp(res_name,"MHO",3)==0 ||
-       strncmp(res_name,"CXM",3)==0 ||
-       strncmp(res_name,"MSO",3)==0 ||
-       strncmp(res_name,"FME",3)==0 ||
-       strncmp(res_name,"DAH",3)==0 ||
-       strncmp(res_name,"SAC",3)==0 ||
-       strncmp(res_name,"SEP",3)==0 ||
-       strncmp(res_name,"SEB",3)==0 ||
-       strncmp(res_name,"MIR",3)==0 ||
-       strncmp(res_name,"SGB",3)==0 ||
-       strncmp(res_name,"MIS",3)==0 ||
-       strncmp(res_name,"TPO",3)==0 ||
-       strncmp(res_name,"TRO",3)==0 ||
-       strncmp(res_name,"6CW",3)==0 ||
-       strncmp(res_name,"TYI",3)==0 ||
-       strncmp(res_name,"PTR",3)==0 ||
-       strncmp(res_name,"OTY",3)==0 ||
-       strncmp(res_name,"VAL",3)==0 ||
-       strncmp(res_name,"IAS",3)==0 ||
-       strncmp(res_name,"ABA",3)==0 ||
-       strncmp(res_name,"SUI",3)==0 ||
-       strncmp(res_name,"IYR",3)==0 ||
-       strncmp(res_name,"AIB",3)==0 ||
-       strncmp(res_name,"SEC",3)==0 ||
-       strncmp(res_name,"PM3",3)==0){
-      strcpy(atom_tmp, "N3H1s");
-      //return(10);
-      /* Amide nitrogens with 1 hydrogen (all other mainchain N's) */
-
-    }else if(strncmp(res_name,"PRO",3)==0 ||
-	     strncmp(res_name,"PCA",3)==0 ||
-	     strncmp(res_name,"SNN",3)==0 ||
-	     strncmp(res_name,"CSY",3)==0 ||
-	     strncmp(res_name,"HYP",3)==0 ||
-	     strncmp(res_name,"CGN",3)==0 ){
+    if(strncmp(res_name,"PRO",3)==0 ||
+       (res_std && strncmp(res_std,"PRO",3)==0)){
       /* Imide nitrogens */
       strcpy(atom_tmp, "N3H0u");
       //return(9);
-    }else if(strncmp(res_name,"UF0",3)==0){
-      /* Amide nitrogens with 1 hydrogen (on side chains) */
-      strcpy(atom_tmp, "N3H1b");
-       //return(11);
+    }else{
+      strcpy(atom_tmp, "N3H1s");
+      //return(10);
+      /* Amide nitrogens with 1 hydrogen (all other mainchain N's) */
     }
     /******************** Carboxyl Oxygen **********************/
   }else if(strncmp(atom_name,"O ",2)==0 ||
-	   strncmp(atom_name,"OXT",3)==0){
-    if(strncmp(res_name,"ALA",3)==0 ||
-       strncmp(res_name,"ARG",3)==0  ||
-       strncmp(res_name,"ASN",3)==0  ||
-       strncmp(res_name,"GLN",3)==0  ||
-       strncmp(res_name,"GLU",3)==0  ||
-       strncmp(res_name,"GLY",3)==0  ||
-       strncmp(res_name,"HIS",3)==0  ||
-       strncmp(res_name,"LYS",3)==0  ||
-       strncmp(res_name,"ILE",3)==0  ||
-       strncmp(res_name,"LEU",3)==0  ||
-       strncmp(res_name,"MET",3)==0  ||
-       strncmp(res_name,"PHE",3)==0  ||
-       strncmp(res_name,"PRO",3)==0  ||
-       strncmp(res_name,"SER",3)==0  ||
-       strncmp(res_name,"THR",3)==0  ||
-       strncmp(res_name,"TRP",3)==0  ||
-       strncmp(res_name,"TYR",3)==0  ||
-       //
-       strncmp(res_name,"DDZ",3)==0  ||
-       strncmp(res_name,"AHB",3)==0  ||
-       strncmp(res_name,"ASP",3)==0  ||
-       strncmp(res_name,"BFD",3)==0  ||
-       strncmp(res_name,"CSS",3)==0  ||
-       strncmp(res_name,"CYS",3)==0  ||
-       strncmp(res_name,"CSO",3)==0  ||
-       strncmp(res_name,"CME",3)==0  ||
-       strncmp(res_name,"OCS",3)==0  ||
-       strncmp(res_name,"CSX",3)==0  ||
-       strncmp(res_name,"CAS",3)==0  ||
-       strncmp(res_name,"CSW",3)==0  ||
-       strncmp(res_name,"YCM",3)==0  ||
-       strncmp(res_name,"CAF",3)==0  ||
-       strncmp(res_name,"CSD",3)==0  ||
-       strncmp(res_name,"CSE",3)==0  ||
-       strncmp(res_name,"BCS",3)==0  ||
-       strncmp(res_name,"CMT",3)==0  ||
-       strncmp(res_name,"CZZ",3)==0  ||
-       strncmp(res_name,"HIC",3)==0  ||
-       strncmp(res_name,"NEP",3)==0  ||
-       strncmp(res_name,"NLE",3)==0  ||
-       strncmp(res_name,"MLY",3)==0  ||
-       strncmp(res_name,"KCX",3)==0  ||
-       strncmp(res_name,"MLZ",3)==0  ||
-       strncmp(res_name,"ALY",3)==0  ||
-       strncmp(res_name,"M3L",3)==0  ||
-       strncmp(res_name,"LLP",3)==0  ||
-       strncmp(res_name,"MSE",3)==0  ||
-       strncmp(res_name,"SME",3)==0  ||
-       strncmp(res_name,"MHO",3)==0 ||
-       strncmp(res_name,"CXM",3)==0  ||
-       strncmp(res_name,"MSO",3)==0  ||
-       strncmp(res_name,"DAH",3)==0  ||
-       strncmp(res_name,"PCA",3)==0  ||
-       strncmp(res_name,"HYP",3)==0  ||
-       strncmp(res_name,"SAC",3)==0  ||
-       strncmp(res_name,"SEP",3)==0  ||
-       strncmp(res_name,"SEB",3)==0  ||
-       strncmp(res_name,"MIR",3)==0  ||
-       strncmp(res_name,"SGB",3)==0  ||
-       strncmp(res_name,"TPO",3)==0  ||
-       strncmp(res_name,"MIS",3)==0  ||
-       strncmp(res_name,"TRO",3)==0  ||
-       strncmp(res_name,"6CW",3)==0  ||
-       strncmp(res_name,"TYI",3)==0  ||
-       strncmp(res_name,"PTR",3)==0  ||
-       strncmp(res_name,"VAL",3)==0  ||
-       strncmp(res_name,"IAS",3)==0  ||
-       strncmp(res_name,"ABA",3)==0  ||
-       strncmp(res_name,"IYR",3)==0  ||
-       strncmp(res_name,"AIB",3)==0  ||
-       strncmp(res_name,"SNC",3)==0  ||
-       strncmp(res_name,"EYG",3)==0  ||
-       strncmp(res_name,"KYN",3)==0  ||
-       strncmp(res_name,"KOR",3)==0  ||
-       strncmp(res_name,"AOP",3)==0  ||
-       strncmp(res_name,"UF0",3)==0  ||
-       strncmp(res_name,"QPA",3)==0  ||
-       strncmp(res_name,"CS4",3)==0  ||
-       strncmp(res_name,"PHD",3)==0  ||
-       strncmp(res_name,"OTY",3)==0  ||
-       strncmp(res_name,"C12",3)==0  ||
-       strncmp(res_name,"SEC",3)==0 ||
-       strncmp(res_name,"CGN",3)==0){
-      strcpy(atom_tmp, "O1H0u");
-      //return(14);	
-      /* All oxygens in carbonyl or carboxyl groups (no distinction
-	 made between oxygens in carbonyl in carboxyl group) */
-    }
-    
+	   strncmp(atom_name,"OX",2)==0||
+	   strncmp(atom_name,"OT",2)==0){
+    strcpy(atom_tmp, "O1H0u");
+    //return(14);	
+    /* All oxygens in carbonyl or carboxyl groups (no distinction
+       made between oxygens in carbonyl in carboxyl group) */
     
     /****************** Beta carbon ********************/
   }else if(strncmp(atom_name,"CB ",3)==0){
     if(strncmp(res_name,"ILE",3)==0 ||
        strncmp(res_name,"THR",3)==0 ||
        strncmp(res_name,"VAL",3)==0 ||
-       strncmp(res_name,"TPO",3)==0 ||
-       strncmp(res_name,"AHB",3)==0 ||
-       strncmp(res_name,"DDZ",3)==0){
-      
+       (res_std && 
+	(strncmp(res_std,"ILE",3)==0 ||
+	 strncmp(res_std,"THR",3)==0 ||
+	 strncmp(res_std,"VAL",3)==0))){
       /* Aliphatic carbons with 1 hydrogen and no branching through
 	 at least 1 heavy atom bond */
       strcpy(atom_tmp, "C4H1b");
       //return(3);
       
-    }else if(strncmp(res_name,"ARG",3)==0 ||
-	     strncmp(res_name,"ASN",3)==0 ||
-	     strncmp(res_name,"ASP",3)==0 ||
-	     strncmp(res_name,"GLN",3)==0 ||
-	     strncmp(res_name,"GLU",3)==0 ||
-	     strncmp(res_name,"HIS",3)==0 ||
-	     strncmp(res_name,"LEU",3)==0 ||
-	     strncmp(res_name,"LYS",3)==0 ||
-	     strncmp(res_name,"MET",3)==0 ||
-	     strncmp(res_name,"MSE",3)==0 ||
-	     strncmp(res_name,"PHE",3)==0 ||
-	     strncmp(res_name,"SER",3)==0 ||
-	     strncmp(res_name,"TRP",3)==0 ||
-	     strncmp(res_name,"TYR",3)==0 ||
-	     //
-	     strncmp(res_name,"BFD",3)==0 ||
-	     strncmp(res_name,"KYN",3)==0 ||
-	     strncmp(res_name,"PHD",3)==0 ||
-	     strncmp(res_name,"HIC",3)==0 ||
-	     strncmp(res_name,"NEP",3)==0 ||
-	     strncmp(res_name,"NLE",3)==0 ||
-	     strncmp(res_name,"MLY",3)==0 ||
-	     strncmp(res_name,"KCX",3)==0 ||
-	     strncmp(res_name,"MLZ",3)==0 ||
-	     strncmp(res_name,"ALY",3)==0 ||
-	     strncmp(res_name,"M3L",3)==0 ||
-	     strncmp(res_name,"LLP",3)==0 ||
-	     strncmp(res_name,"SME",3)==0 ||
-	     strncmp(res_name,"CXM",3)==0 ||
-	     strncmp(res_name,"MHO",3)==0 ||
-	     strncmp(res_name,"MSO",3)==0 ||
-	     strncmp(res_name,"FME",3)==0 ||
-	     strncmp(res_name,"DAH",3)==0 ||
-	     strncmp(res_name,"CSY",3)==0 ||
-	     strncmp(res_name,"SAC",3)==0 ||
-	     strncmp(res_name,"SEP",3)==0 ||
-	     strncmp(res_name,"SEB",3)==0 ||
-	     strncmp(res_name,"MIR",3)==0 ||
-	     strncmp(res_name,"SGB",3)==0 ||
-	     strncmp(res_name,"MIS",3)==0 ||
-	     strncmp(res_name,"TRO",3)==0 ||
-	     strncmp(res_name,"6CW",3)==0 ||
-	     strncmp(res_name,"TYI",3)==0 ||
-	     strncmp(res_name,"IAS",3)==0 ||
-	     strncmp(res_name,"ABA",3)==0 ||
-	     strncmp(res_name,"IYR",3)==0 ||
-	     strncmp(res_name,"UF0",3)==0 ||
-	     strncmp(res_name,"PTR",3)==0 ||
-	     strncmp(res_name,"OTY",3)==0 ||
-	     strncmp(res_name,"SEC",3)==0 ||
-	     strncmp(res_name,"PM3",3)==0){
-      
-      /* Aliphatic carbons with 2 hydrogen, small */
-      strcpy(atom_tmp, "C4H2s");
-      //return(6);
-      
     }else if(strncmp(res_name,"CYS",3)==0 ||
 	     strncmp(res_name,"PRO",3)==0 ||
-	     strncmp(res_name,"CSS",3)==0 ||
-	     strncmp(res_name,"SNC",3)==0 ||
-	     strncmp(res_name,"CSO",3)==0 ||
-	     strncmp(res_name,"CME",3)==0 ||
-	     strncmp(res_name,"OCS",3)==0 ||
-	     strncmp(res_name,"CSX",3)==0 ||
-	     strncmp(res_name,"CAS",3)==0 ||
-	     strncmp(res_name,"CSW",3)==0 ||
-	     strncmp(res_name,"YCM",3)==0 ||
-	     strncmp(res_name,"CAF",3)==0 ||
-	     strncmp(res_name,"CSD",3)==0 ||
-	     strncmp(res_name,"CSE",3)==0 ||
-	     strncmp(res_name,"BCS",3)==0 ||
-	     strncmp(res_name,"CMT",3)==0 ||
-	     strncmp(res_name,"CZZ",3)==0 ||
-	     strncmp(res_name,"PCA",3)==0 ||
-	     strncmp(res_name,"KOR",3)==0 ||
-	     strncmp(res_name,"QPA",3)==0 ||
-	     strncmp(res_name,"CS4",3)==0 ||
-	     strncmp(res_name,"HYP",3)==0 ||
-	     strncmp(res_name,"CGN",3)==0 ){
+	     (res_std && 
+	      (strncmp(res_std,"CYS",3)==0 ||
+	       strncmp(res_std,"PRO",3)==0))){
       
       /* Aliphatic carbons with 2 hydrogens, big */ 
       strcpy(atom_tmp, "C4H2b");
       //return(7);
       
-    }else if(strncmp(res_name,"ALA",3)==0){
+    }else if(strncmp(res_name,"ALA",3)==0 ||
+	     (res_std && strncmp(res_std,"ALA",3)==0)){
       
       /* Aliphatic carbons with three hydrogens, i.e. methyl groups */
       strcpy(atom_tmp, "C4H3u");
-       //return(8);
-      
-    }else if(strncmp(res_name,"ASN",3)==0 ||
-	     strncmp(res_name,"ASP",3)==0 ||
-	     strncmp(res_name,"HIS",3)==0 ||
-	     strncmp(res_name,"PHE",3)==0 ||
-	     strncmp(res_name,"TRP",3)==0 ||
-	     strncmp(res_name,"TYR",3)==0 ||
-	     //
-	     strncmp(res_name,"AHB",3)==0 ||
-	     strncmp(res_name,"KYN",3)==0 ||
-	     strncmp(res_name,"BFD",3)==0 ||
-	     strncmp(res_name,"PHD",3)==0 ||
-	     strncmp(res_name,"CSY",3)==0 ||
-	     strncmp(res_name,"HIC",3)==0 ||
-	     strncmp(res_name,"NEP",3)==0 ||
-	     strncmp(res_name,"6CW",3)==0 ||
-	     strncmp(res_name,"TYI",3)==0 ||
-	     strncmp(res_name,"SUI",3)==0 ||
-	     strncmp(res_name,"PTR",3)==0 ||
-	     strncmp(res_name,"OTY",3)==0 ||
-	     strncmp(res_name,"DAH",3)==0 ||
-	     strncmp(res_name,"PM3",3)==0){
-      
-      /* Carboxyl and carbonyl atom w/o branching (side chain 
-	 and glycine's) and aromatic carbons w/o hydrogen */
-      strcpy(atom_tmp, "C3H0b");
-      //return(1);
+      //return(8);
+    }else{
+      /* Aliphatic carbons with 2 hydrogen, small */
+      strcpy(atom_tmp, "C4H2s");
+      //return(6);
     }
     
     
     /********************** Gamma carbon *************************/
-  }else if(strncmp(atom_name,"CG ",3)==0){
+    
+  }else if(strncmp(atom_name,"CG1",3)==0){
+    if(strncmp(res_name,"ILE",3)==0 ||
+       (res_std && strncmp(res_std,"ILE",3)==0 )){
+      strcpy(atom_tmp, "C4H2b");
+      //return(7);
+    }else if(strncmp(res_name,"VAL",3)==0 ||
+	     (res_std && strncmp(res_std,"VAL",3)==0 )){
+      strcpy(atom_tmp, "C4H3u");
+      //return(8);
+    }else{
+      strcpy(atom_tmp, "C4H2b");
+    }
+
+
+  }else if(strncmp(atom_name,"CG2",3)==0){
+    if(strncmp(res_name,"C12",3)==0 ||
+       strncmp(res_name,"CR2",3)==0 ||
+       strncmp(res_name,"CRO",3)==0 ||
+       strncmp(res_name,"NRQ",3)==0 ||
+       strncmp(res_name,"CH6",3)==0 ||
+       strncmp(res_name,"EYG",3)==0) {
+      strcpy(atom_tmp, "C3H0b");
+      //return(1);
+    }else if(strncmp(res_name,"ILE",3)==0 ||
+	     strncmp(res_name,"THR",3)==0 ||
+	     strncmp(res_name,"VAL",3)==0 ||
+	     (res_std && 
+	      (strncmp(res_std,"VAL",3)==0 ||
+	      strncmp(res_std,"THR",3)==0 ||
+	       strncmp(res_std,"VAL",3)==0 ))){
+      strcpy(atom_tmp,"C4H3u");
+      //return(8);
+    }else{
+      strcpy(atom_tmp,"C4H2s");
+    }
+
+
+  }else if(strncmp(atom_name,"CG ",2)==0){
     if(strncmp(res_name,"IAS",3)==0){
       /*Carbonyl carbons with branching (mainchain carbonyls 
 	from residues with a Cp so no gly carbon) */    
@@ -649,33 +245,24 @@ int get_atom_type(char *atom_name, char *res_name, FILE *file_out)
 	     strncmp(res_name,"PHE",3)==0 ||
 	     strncmp(res_name,"TYR",3)==0 ||
 	     strncmp(res_name,"TRP",3)==0 ||
-	     strncmp(res_name,"AHB",3)==0 ||
-	     strncmp(res_name,"KYN",3)==0 ||
-	     strncmp(res_name,"BFD",3)==0 ||
-	     strncmp(res_name,"PHD",3)==0 ||
-	     strncmp(res_name,"CSY",3)==0 ||
-	     strncmp(res_name,"HIC",3)==0 ||
-	     strncmp(res_name,"NEP",3)==0 ||
-	     strncmp(res_name,"6CW",3)==0 ||
-	     strncmp(res_name,"TYI",3)==0 ||
-	     strncmp(res_name,"SUI",3)==0 ||
-	     strncmp(res_name,"PTR",3)==0 ||
-	     strncmp(res_name,"TRO",3)==0 ||
-	     strncmp(res_name,"OTY",3)==0 ||
-	     strncmp(res_name,"DAH",3)==0 ||
-	     strncmp(res_name,"PM3",3)==0){
+	     (res_std && 
+	      (strncmp(res_std,"ASN",3)==0 ||
+	       strncmp(res_std,"ASP",3)==0 ||
+	       strncmp(res_std,"HIS",3)==0 ||
+	       strncmp(res_std,"PHE",3)==0 ||
+	       strncmp(res_std,"TYR",3)==0 ||
+	       strncmp(res_std,"TRP",3)==0))){
       
       /* Carboxyl and carbonyl atom w/o branching (side chain 
 	 and glycine's) and aromatic carbons w/o hydrogen */
       strcpy(atom_tmp, "C3H0b");
       //return(1);
     }else if(strncmp(res_name,"LEU",3)==0 ||
-	     strncmp(res_name,"HYP",3)==0){
-      
+	     (res_std && strncmp(res_std,"LEU",3)==0)){
       /* Aliphatic carbons with 1 hydrogen and no branching through
 	 at least 1 heavy atom bond */
       strcpy(atom_tmp, "C4H1b");
-	     //return(3);
+      //return(3);
       
     }else if(strncmp(res_name,"IYR",3)==0){
       /* Small aromatic carbons with 1 hydrogen */
@@ -685,27 +272,19 @@ int get_atom_type(char *atom_name, char *res_name, FILE *file_out)
 	     strncmp(res_name,"GLN",3)==0 ||
 	     strncmp(res_name,"GLU",3)==0 ||
 	     strncmp(res_name,"LYS",3)==0 ||
-	     strncmp(res_name,"NLE",3)==0 ||
-	     strncmp(res_name,"MLY",3)==0 ||
-	     strncmp(res_name,"KCX",3)==0 ||
-	     strncmp(res_name,"MLZ",3)==0 ||
-	     strncmp(res_name,"ALY",3)==0 ||
-	     strncmp(res_name,"M3L",3)==0 ||
-	     strncmp(res_name,"LLP",3)==0 ){
+	     (res_std && 
+	      (strncmp(res_std,"ARG",3)==0 ||
+	       strncmp(res_std,"GLN",3)==0 ||
+	       strncmp(res_std,"GLU",3)==0 ||
+	       strncmp(res_std,"LYS",3)==0))){
       /* Aliphatic carbons with 2 hydrogen, small */
       strcpy(atom_tmp, "C4H2s");
        //return(6);
     }else if(strncmp(res_name,"MET",3)==0 ||
 	     strncmp(res_name,"PRO",3)==0 ||
-	     strncmp(res_name,"MSE",3)==0 ||
-	     strncmp(res_name,"SME",3)==0 ||
-	     strncmp(res_name,"CXM",3)==0 ||
-	     strncmp(res_name,"MHO",3)==0 ||
-	     strncmp(res_name,"MSO",3)==0 ||
-	     strncmp(res_name,"FME",3)==0 ||
-	     strncmp(res_name,"PCA",3)==0 ||
-	     strncmp(res_name,"EYG",3)==0 ||
-	     strncmp(res_name,"CGN",3)==0){
+	     (res_std && 
+	      (strncmp(res_std,"MET",3)==0 ||
+	       strncmp(res_std,"PRO",3)==0 ))){
       
       /* Aliphatic carbons with 2 hydrogens, big */ 
       strcpy(atom_tmp, "C4H2b");
@@ -714,91 +293,29 @@ int get_atom_type(char *atom_name, char *res_name, FILE *file_out)
       /* Aliphatic carbons with three hydrogens, i.e. methyl groups */
       strcpy(atom_tmp, "C4H3u");
       //return(8);
-    }
-    
-  }else if(strncmp(atom_name,"CG1",3)==0){
-    if(strncmp(res_name,"ILE",3)==0 ||
-       strncmp(res_name,"NRQ",3)==0 ||
-       strncmp(res_name,"CH6",3)==0){
-      strcpy(atom_tmp, "C4H2b");
-      //return(7);
-    }else if(strncmp(res_name,"C12",3)==0 ||
-	     strncmp(res_name,"VAL",3)==0 ||
-	     strncmp(res_name,"CRO",3)==0){
-      strcpy(atom_tmp, "C4H3u");
-      //return(8);
-    }
-  }else if(strncmp(atom_name,"CG2",3)==0){
-    if(strncmp(res_name,"C12",3)==0 ||
-       strncmp(res_name,"CR2",3)==0 ||
-       strncmp(res_name,"CRO",3)==0 ||
-       strncmp(res_name,"NRQ",3)==0 ||
-       strncmp(res_name,"CH6",3)==0 ||
-       strncmp(res_name,"EYG",3)==0) {
-      strcpy(atom_tmp, "C3H0b");
-      //return(1);
-    }else if(strncmp(res_name,"ILE",3)==0 ||
-	     strncmp(res_name,"THR",3)==0 ||
-	     strncmp(res_name,"TPO",3)==0 ||
-	     strncmp(res_name,"VAL",3)==0){
-      strcpy(atom_tmp,"C4H3u");
-      //return(8);
-    }
-    /************************** Delta carbon **************************/
-  }else if(strncmp(atom_name,"CD ",3)==0){
-    if(strncmp(res_name,"GLN",3)==0 ||
-       strncmp(res_name,"GLU",3)==0 ||
-       strncmp(res_name,"PCA",3)==0 ) {
-      strcpy(atom_tmp, "C3H0b");
-      //return(1);
-    }else if(strncmp(res_name,"ARG",3)==0 ||
-	     strncmp(res_name,"LYS",3)==0 ||
-	     strncmp(res_name,"PRO",3)==0 ||
-	     strncmp(res_name,"NLE",3)==0 ||
-	     strncmp(res_name,"MLY",3)==0 ||
-	     strncmp(res_name,"KCX",3)==0 ||
-	     strncmp(res_name,"MLZ",3)==0 ||
-	     strncmp(res_name,"ALY",3)==0 ||
-	     strncmp(res_name,"M3L",3)==0 ||
-	     strncmp(res_name,"LLP",3)==0 ||
-	     strncmp(res_name,"HYP",3)==0 ||
-	     strncmp(res_name,"YCM",3)==0 ){
+    }else{
+      /* Aliphatic carbons with 2 hydrogen, small */
       strcpy(atom_tmp, "C4H2s");
-      //return(6);
-    }else if(strncmp(res_name,"CGN",3)==0 ){
-      strcpy(atom_tmp, "C3H0s");
-      //return(0);
-    }else if(strncmp(res_name,"IYR",3)==0 ){
-      strcpy(atom_tmp, "C3H1s");
-      //return(4);
-    }else if(strncmp(res_name,"BCS",3)==0 ){
-      strcpy(atom_tmp, "C4H2b");
-      // return(7);
     }
-    
-    
+
+    /************************** Delta carbon **************************/
+
     // CD1
   }else if(strncmp(atom_name,"CD1",3)==0){
     if(strncmp(res_name,"PHE",3)==0 ||
        strncmp(res_name,"TRP",3)==0 ||
        strncmp(res_name,"TYR",3)==0 ||
-       strncmp(res_name,"TRO",3)==0 ||
-       strncmp(res_name,"6CW",3)==0 ||
-       strncmp(res_name,"TYI",3)==0 ||
-       strncmp(res_name,"CSY",3)==0 ||
-       strncmp(res_name,"C12",3)==0 ||
-       strncmp(res_name,"CR2",3)==0 ||
-       strncmp(res_name,"CRO",3)==0 ||
-       strncmp(res_name,"NRQ",3)==0 ||
-       strncmp(res_name,"CH6",3)==0 ||
-       strncmp(res_name,"EYG",3)==0 ||
-       strncmp(res_name,"PTR",3)==0 ||
-       strncmp(res_name,"DAH",3)==0 ||
-       strncmp(res_name,"PM3",3)==0 ){
-      strcpy(atom_tmp, "C3H1s");
-      //return(4);
+       (res_std &&
+	(strncmp(res_std,"PHE",3)==0 ||
+	 strncmp(res_std,"TRP",3)==0 ||
+	 strncmp(res_std,"TYR",3)==0 ))){
+      strcpy(atom_tmp, "C3H1s"); 
+      //return(4); 
     }else if(strncmp(res_name,"ILE",3)==0 ||
-	     strncmp(res_name,"LEU",3)==0) {
+	     strncmp(res_name,"LEU",3)==0 ||
+	     (res_std &&
+	      (strncmp(res_std,"ILE",3)==0 ||
+	       strncmp(res_std,"LEU",3)==0 ))) {
       strcpy(atom_tmp, "C4H3u");
       //return(8);
     }else if(strncmp(res_name,"KYN",3)==0){
@@ -811,75 +328,59 @@ int get_atom_type(char *atom_name, char *res_name, FILE *file_out)
     
   }else if(strncmp(atom_name,"CD2",3)==0){
     if(strncmp(res_name,"TRP",3)==0 ||
-       strncmp(res_name,"TRO",3)==0 ||
-       strncmp(res_name,"6CW",3)==0 ||
-       strncmp(res_name,"KYN",3)==0 ){
+       (res_std && strncmp(res_std,"TRP",3)==0)){
       strcpy(atom_tmp, "C3H0b");
       //return(1);
     }else if(strncmp(res_name,"HIS",3)==0 ||
 	     strncmp(res_name,"TYR",3)==0 ||
-	     strncmp(res_name,"HIC",3)==0 ||
-	     strncmp(res_name,"NEP",3)==0 ||
-	     strncmp(res_name,"TYI",3)==0 ||
-	     strncmp(res_name,"CSY",3)==0 ||
-	     strncmp(res_name,"C12",3)==0 ||
-	     strncmp(res_name,"CR2",3)==0 ||
-	     strncmp(res_name,"CRO",3)==0 ||
-	     strncmp(res_name,"NRQ",3)==0 ||
-	     strncmp(res_name,"CH6",3)==0 ||
-	     strncmp(res_name,"EYG",3)==0 ||
-	     strncmp(res_name,"PTR",3)==0 ||
-	     strncmp(res_name,"OTY",3)==0 ||
-	     strncmp(res_name,"DAH",3)==0 ||
-	     strncmp(res_name,"PM3",3)==0 ){
+	     (res_std &&
+	      (strncmp(res_std, "HIS",3)==0 ||
+	       strncmp(res_std, "TYR",3)==0))){
       strcpy(atom_tmp, "C3H1s");
       //return(4);
-    }else if(strncmp(res_name,"PHE",3)==0 ){
+    }else if(strncmp(res_name,"PHE",3)==0 ||
+	     (res_std && strncmp(res_std, "PHE",3)==0) ){
       strcpy(atom_tmp, "C3H1b");
       //return(5);
-    }else if(strncmp(res_name,"LEU",3)==0 ){
+    }else if(strncmp(res_name,"LEU",3)==0 ||
+	     (res_std && strncmp(res_std, "LEU",3)==0) ){
       strcpy(atom_tmp, "C4H3u");
       //return(8);
     }
     
-    /************* epsilon carbon ************/
-  }else if(strncmp(atom_name,"CE ",3)==0){
-    if(strncmp(res_name,"LYS",3)==0 ||
-       strncmp(res_name,"CME",3)==0 ||
-       strncmp(res_name,"MLY",3)==0 ||
-       strncmp(res_name,"KCX",3)==0 ||
-       strncmp(res_name,"MLZ",3)==0 ||
-       strncmp(res_name,"ALY",3)==0 ||
-       strncmp(res_name,"M3L",3)==0 ||
-       strncmp(res_name,"LLP",3)==0 ){
-      strcpy(atom_tmp, "C4H2b");
-      //return(7);
-    }else if(strncmp(res_name,"MET",3)==0 ||
-	     strncmp(res_name,"NLE",3)==0 ||	     
-	     strncmp(res_name,"MSE",3)==0 ||
-	     strncmp(res_name,"SME",3)==0 ||
-	     strncmp(res_name,"MLY",3)==0 ||
-	     strncmp(res_name,"CXM",3)==0 ||
-	     strncmp(res_name,"MHO",3)==0 ||
-	     strncmp(res_name,"MSO",3)==0 ||
-	     strncmp(res_name,"FME",3)==0 ||
-	     strncmp(res_name,"EYG",3)==0 ) {
-      strcpy(atom_tmp, "C4H3u");
-      //return(8);
-    }else if(strncmp(res_name,"YCM",3)==0 ||
-	     strncmp(res_name,"BCS",3)==0 ||
-	     strncmp(res_name,"IYR",3)==0 ){
+  }else if(strncmp(atom_name,"CD ",3)==0){
+    if(strncmp(res_name,"GLN",3)==0 ||
+       (res_std && strncmp(res_std,"GLN",3)==0)) {
       strcpy(atom_tmp, "C3H0b");
       //return(1);
-    }else if(strncmp(res_name,"SEB",3)==0 ){
-      strcpy(atom_tmp, "C4H2s");
+    }else if(strncmp(res_name,"ARG",3)==0 ||
+	     strncmp(res_name,"LYS",3)==0 ||
+	     strncmp(res_name,"PRO",3)==0 ||
+	     (res_std &&
+	      (strncmp(res_std,"ARG",3)==0 ||
+	       strncmp(res_std,"LYS",3)==0 ||
+	       strncmp(res_std,"PRO",3)==0 ))){
+	       strcpy(atom_tmp, "C4H2s");
       //return(6);
+    }else if(strncmp(res_name,"CGN",3)==0 ){
+      strcpy(atom_tmp, "C3H0s");
+      //return(0);
+    }else if(strncmp(res_name,"IYR",3)==0 ){
+      strcpy(atom_tmp, "C3H1s");
+      //return(4);
+    }else if(strncmp(res_name,"BCS",3)==0 ){
+      strcpy(atom_tmp, "C4H2b");
+      // return(7);
     }
-
+    
     /*********** CE1 *************/
   }else if(strncmp(atom_name,"CE1",3)==0){
     if(strncmp(res_name,"HIS",3)==0 ||
        strncmp(res_name,"TYR",3)==0 ||
+       (res_std &&
+	(strncmp(res_std,"HIS",3)==0 ||
+	 strncmp(res_std,"TYR",3)==0) ) ||
+       
        strncmp(res_name,"HIC",3)==0 ||
        strncmp(res_name,"NEP",3)==0 ||
        strncmp(res_name,"TYI",3)==0 ||
@@ -897,7 +398,8 @@ int get_atom_type(char *atom_name, char *res_name, FILE *file_out)
       strcpy(atom_tmp, "C3H1s");
       //return(4);
     }else if(strncmp(res_name,"PHE",3)==0 ||
-	     strncmp(res_name,"KYN",3)==0 ){
+	     strncmp(res_name,"KYN",3)==0 ||
+	     (res_std && strncmp(res_std,"PHE",3)==0 )){
       strcpy(atom_tmp, "C3H1b");
       //return(5);
     }else if(strncmp(res_name,"CAS",3)==0 ||
@@ -947,11 +449,35 @@ int get_atom_type(char *atom_name, char *res_name, FILE *file_out)
       //return(5);
     }
     
+    /************* epsilon carbon ************/
+  }else if(strncmp(atom_name,"CE",2)==0){
+    if(strncmp(res_name,"LYS",3)==0 ||
+       (res_std && strncmp(res_std, "LYS",3)==0) ){
+      strcpy(atom_tmp, "C4H2b");
+      //return(7);
+    }else if(strncmp(res_name,"MET",3)==0 ||
+	     (res_std && strncmp(res_std, "MET",3)==0)){
+      strcpy(atom_tmp, "C4H3u");
+      //return(8);
+    }else if(strncmp(res_name,"YCM",3)==0 ||
+	     strncmp(res_name,"BCS",3)==0 ||
+	     strncmp(res_name,"IYR",3)==0 ){
+      strcpy(atom_tmp, "C3H0b");
+      //return(1);
+    }else if(strncmp(res_name,"SEB",3)==0 ){
+      strcpy(atom_tmp, "C4H2s");
+      //return(6);
+    }
+
     /************* zeta carbon ************/
   }else if(strncmp(atom_name,"CZ ",3)==0){
     if(strncmp(res_name,"ARG",3)==0 ||
-       strncmp(res_name,"CSY",3)==0 ||
        strncmp(res_name,"TYR",3)==0 ||
+       (res_std &&
+	(strncmp(res_std, "ARG",3)==0 ||
+	 strncmp(res_std, "TYR",3)==0)) ||
+       
+       strncmp(res_name,"CSY",3)==0 ||
        strncmp(res_name,"TYI",3)==0 ||
        strncmp(res_name,"TYI",3)==0 ||
        strncmp(res_name,"C12",3)==0 ||
@@ -969,6 +495,7 @@ int get_atom_type(char *atom_name, char *res_name, FILE *file_out)
       strcpy(atom_tmp, "C3H0b");
       //return(1);
     }else if(strncmp(res_name,"PHE",3)==0 ||
+	     (res_std && strncmp(res_std, "PHE",3)==0) ||
 	     strncmp(res_name,"KYN",3)==0 ){
       strcpy(atom_tmp, "C3H1b");
       // return(5);
@@ -1036,6 +563,8 @@ int get_atom_type(char *atom_name, char *res_name, FILE *file_out)
     /*********** Side chain Oxygen ****************/
   }else if(strncmp(atom_name,"OG1",3)==0){
     if(strncmp(res_name,"THR",3)==0 ||
+
+
        strncmp(res_name,"TPO",3)==0 ||
        strncmp(res_name,"C12",3)==0 ||
        strncmp(res_name,"DDZ",3)==0 ){

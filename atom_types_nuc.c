@@ -3,7 +3,13 @@
 #include <string.h>
 #include "atom_types.h"
 
-int get_atom_type_nuc(char *atom_name, char *res_name, FILE *file_out)	
+
+int get_atom_mol(char *atom_name, char *res_name, FILE *file_out){
+  return(0);
+}
+
+int get_atom_nuc(char *atom_name, char *res_name, char *res_std,
+		      FILE *file_out)	
 {
   char at_name[7];
   if(strncmp(res_name, "  U", 3)==0 || strncmp(res_name, " DU", 3)==0){

@@ -59,8 +59,8 @@ float TEMP_DEF=293;
 float Freq_unit=0.156; // internal units in units of ps^(-1)
 
 // Selection of modes
-#define COLL_THR_DEF 30  // 30 
-#define COLL_FRAC_THR 0.05 
+#define COLL_THR_DEF 20  // 30 
+#define COLL_FRAC_THR 0.02 // 0.05 
 float COLL_THR= COLL_THR_DEF;  // Select mode if exp(-S_cart) > COLL_THR
 double E_THR;
 // E_MIN
